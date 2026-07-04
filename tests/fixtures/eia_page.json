@@ -1,0 +1,20 @@
+{
+  "response": {
+    "total": "8",
+    "dateFormat": "YYYY-MM-DD\"T\"HH24",
+    "frequency": "hourly",
+    "data": [
+      {"period":"2025-01-01T00","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"NG","type-name":"Natural Gas","value":"6454","value-units":"megawatthours"},
+      {"period":"2025-01-01T00","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"SUN","type-name":"Solar","value":"1200","value-units":"megawatthours"},
+      {"period":"2025-01-01T00","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"WND","type-name":"Wind","value":"980","value-units":"megawatthours"},
+      {"period":"2025-01-01T00","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"NUC","type-name":"Nuclear","value":"2269","value-units":"megawatthours"},
+      {"period":"2025-01-01T01","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"NG","type-name":"Natural Gas","value":"6200","value-units":"megawatthours"},
+      {"period":"2025-01-01T01","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"SUN","type-name":"Solar","value":"900","value-units":"megawatthours"},
+      {"period":"2025-01-01T01","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"WND","type-name":"Wind","value":"1010","value-units":"megawatthours"},
+      {"period":"2025-01-01T01","respondent":"CISO","respondent-name":"California Independent System Operator","fueltype":"NUC","type-name":"Nuclear","value":"2270","value-units":"megawatthours"}
+    ]
+  },
+  "request": {"command":"/v2/electricity/rto/fuel-type-data/data/"},
+  "apiVersion": "2.1.13"
+}
+
