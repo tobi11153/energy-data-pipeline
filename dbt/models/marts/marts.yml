@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: dim_balancing_authority
+    description: One row per EIA balancing authority.
+    columns:
+      - name: balancing_authority_key
+        data_tests: [unique, not_null]
+      - name: balancing_authority_code
+        data_tests: [unique, not_null]
+
+  - name: dim_fuel_type
+    description: Fuel types classified for KPI reporting.
+    columns:
+      - name: fuel_type_key
+        data_tests: [unique, not_null]
+      - name: fuel_type_code
+        data_tests: [unique, not_null]
+      - name: energy_category
+        data_tests:
+          - accepted_values:
+              values: ['renewable', 'storage', 'fossil', 'nuclear', 'other']
+
+  - name: fct_hourly_generation
+    description: Hourly generation fact at authority and fuel-type grain.
+    columns:
+      - name: generation_key
+        data_tests: [unique, not_null]
+      - name: generation_hour
+        data_tests: [not_null]
+      - name: balancing_authority_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_balancing_authority')
+              field: balancing_authority_key
+      - name: fuel_type_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_fuel_type')
+              field: fuel_type_key
+
+  - name: mart_daily_generation_kpis
+    description: Daily generation and renewable-share KPIs by balancing authority.
+    columns:
+      - name: daily_generation_key
+        data_tests: [unique, not_null]
+      - name: generation_date
+        data_tests: [not_null]
+      - name: balancing_authority_key
+        data_tests:
+          - relationships:
+              to: ref('dim_balancing_authority')
+              field: balancing_authority_key
+      - name: renewable_share_pct
+        data_tests: [not_null]

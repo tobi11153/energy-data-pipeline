@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_energy_generation
+    description: Typed, consistently named EIA hourly generation records.
+    columns:
+      - name: generation_hour
+        data_tests: [not_null]
+      - name: respondent
+        data_tests: [not_null]
+      - name: fuel_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['BAT', 'COL', 'GEO', 'NG', 'NUC', 'OES', 'OIL', 'OTH', 'PS', 'SNB', 'SUN', 'UES', 'UNK', 'WAT', 'WNB', 'WND']
+      - name: value_units
+        data_tests:
+          - accepted_values:
+              values: ['megawatthours']
+      - name: record_hash
+        data_tests: [not_null]

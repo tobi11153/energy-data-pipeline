@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Validated EIA payloads loaded idempotently from the S3 raw layer.
+    schema: "{{ var('raw_schema', 'raw') }}"
+    tables:
+      - name: energy_generation
+        description: Hourly net generation by balancing authority and fuel type.
+        loaded_at_field: loaded_at
+        columns:
+          - name: period
+            data_tests: [not_null]
+          - name: respondent
+            data_tests: [not_null]
+          - name: fuel_type
+            data_tests: [not_null]
+          - name: value
+            data_tests: [not_null]
