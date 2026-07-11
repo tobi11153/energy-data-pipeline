@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Airflow
+        run: >-
+          python -m pip install apache-airflow==2.10.5
+          --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt
+      - name: Install project
+        run: python -m pip install -e '.[dev]'
+      - name: Lint
+        run: |
+          ruff check src dags tests scripts
+          ruff format --check src dags tests scripts
+      - name: Unit and orchestration tests
+        run: pytest -q
+      - name: Build and test dbt models from a raw fixture
+        env:
+          DUCKDB_PATH: /tmp/energy-ci.duckdb
+        run: |
+          python scripts/load_sample.py
+          dbt build --project-dir dbt --profiles-dir dbt --target local
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
