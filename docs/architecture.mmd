@@ -27,12 +27,20 @@ flowchart LR
         DIMS --> FACT
     end
 
+    subgraph USE["Analytics delivery"]
+        direction TB
+        DASH["Streamlit dashboard<br/>KPIs · trends · lineage"]
+        REVIEW["Analyst / reviewer"]
+        DASH --> REVIEW
+    end
+
     EIA --> EX
     EX --> S3
     MF --> QG
     LD --> RAW
     DBT --> STG
     KPI --> PUB
+    KPI --> DASH
 
     ALT["Webhook alert + Airflow logs"]
     QG -. "failure: halt" .-> ALT
@@ -49,9 +57,10 @@ flowchart LR
     classDef quality fill:#d62728,color:#fff,stroke:#781313;
     classDef storage fill:#2ca02c,color:#fff,stroke:#155a15;
     classDef warehouse fill:#6f42c1,color:#fff,stroke:#3d226f;
+    classDef delivery fill:#0f766e,color:#fff,stroke:#134e4a;
     class EIA source;
     class EX,LD,DBT,PUB orchestrator;
     class QG,ALT quality;
     class S3,MF storage;
     class RAW,STG,DIMS,FACT,KPI,LOCAL,PROD warehouse;
-
+    class DASH,REVIEW delivery;

@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=airflow:root dbt ./dbt
 COPY --chown=airflow:root dags ./dags
+COPY --chown=airflow:root dashboard ./dashboard
 COPY --chown=airflow:root tests ./tests
 COPY --chown=airflow:root scripts ./scripts
 

@@ -57,3 +57,19 @@ This smoke run also caught a boundary behavior difference in the live API: hourl
 `start` and `end` are currently inclusive. The client now keeps `start` unchanged and
 subtracts one hour from `end` so its public interval remains `[start, end)`.
 
+## Dashboard proof evidence
+
+On 2026-07-15 I also ran the credential-free `make demo` path for CISO and PJM over
+the exclusive interval `2025-01-01T00:00Z` to `2025-01-08T00:00Z`. It landed one
+checksummed raw manifest containing 2,688 records, passed all 15 Great Expectations
+checks, and completed all 38 dbt nodes without warnings or failures.
+
+The resulting warehouse contains 2,688 hourly facts and 14 daily KPI rows. The
+dashboard reports 21.31 TWh of gross generation, 2.63 TWh of renewable generation,
+and a weighted 12.4% renewable share across the selected authorities. The rendered
+artifact is in [dashboard.png](dashboard.png); every displayed counter is queried from
+the generated DuckDB warehouse rather than embedded in the UI.
+
+The final rerun also verified the one-command refresh path while a previous dashboard
+was active. The target stops that reader before dbt rebuilds the embedded DuckDB file,
+then starts the dashboard again after the warehouse tests pass.

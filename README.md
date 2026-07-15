@@ -1,12 +1,47 @@
 # Energy Grid Data Pipeline
 
+[![CI](https://github.com/tobi11153/energy-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/tobi11153/energy-data-pipeline/actions/workflows/ci.yml)
+
 An end-to-end data pipeline that collects real hourly U.S. electricity generation,
 lands immutable API responses in an S3-compatible raw lake, enforces a quality gate,
-and builds dimensional KPI marts with Airflow and dbt.
+builds dimensional KPI marts with Airflow and dbt, and delivers them through an
+interactive Streamlit dashboard.
 
 I built this as a small production-shaped system rather than a collection of scripts:
 the scheduler owns retries and dependencies, invalid data stops the run, reruns are
 idempotent, and the default development path has no cloud bill.
+
+![U.S. Grid Pulse dashboard](docs/dashboard.png)
+
+## See it in five minutes
+
+The fastest local demo path needs Docker but no personal API key:
+
+```bash
+git clone https://github.com/tobi11153/energy-data-pipeline.git
+cd energy-data-pipeline
+make demo
+```
+
+Open <http://localhost:8501>. The command extracts a fixed seven-day historical
+interval for CISO and PJM using EIA's public demo key, lands the untouched response,
+runs all 15 raw expectations, builds and tests all 38 dbt nodes, and starts the
+dashboard. On 2026-07-15 this path processed 2,688 real source rows into 14 daily KPI
+rows covering 2025-01-01 through 2025-01-07.
+
+The demo stops an existing dashboard before rebuilding the embedded DuckDB warehouse,
+then restarts it after dbt succeeds. This gives the local writer exclusive file access
+while preserving the one-command review path.
+
+If the public API is unavailable, `make demo-fixture` starts the same dashboard from
+the small committed CI fixture. Generated databases stay gitignored.
+
+What a reviewer can verify from the dashboard:
+
+- weighted generation and renewable KPIs rather than hard-coded presentation values;
+- hourly fuel-category mix and daily balancing-authority comparisons;
+- raw-row, modeled-fact, manifest, authority, coverage, and last-load evidence; and
+- row-level lineage from a modeled fact back to its checksummed raw manifest.
 
 ## Problem and business context
 
@@ -31,7 +66,8 @@ S3 (MinIO locally) plus a manifest with counts and SHA-256 checksums. Great
 Expectations validates the combined batch before an idempotent raw-table upsert.
 dbt then builds staging views, dimensions, an incremental hourly fact, and an
 incremental daily KPI mart. Any failed task is logged and optionally sent to a
-webhook.
+webhook. The dashboard reads the marts in read-only mode and exposes the same raw-to-
+fact manifest lineage used for debugging.
 
 The editable Mermaid source is in [docs/architecture.mmd](docs/architecture.mmd).
 
@@ -46,6 +82,7 @@ The editable Mermaid source is in [docs/architecture.mmd](docs/architecture.mmd)
 | Quality | Great Expectations + dbt tests | Raw-contract checks before loading and relational checks after modeling |
 | Transform | dbt | Reviewable SQL lineage from staging to dimensional marts |
 | Warehouse | DuckDB / Snowflake | Free reproducible local loop, then a production-shaped proof target |
+| Analytics | Streamlit + Altair | Filterable KPI delivery with warehouse and lineage evidence |
 | Delivery | Docker Compose + GitHub Actions | Consistent Python 3.11 runtime and checks on every push |
 | Infrastructure | Terraform | Optional encrypted, versioned production S3 bucket |
 
@@ -77,6 +114,8 @@ EIA caps JSON responses at 5,000 rows. The client follows `response.total` with
    `fct_hourly_generation`, and `mart_daily_generation_kpis`.
 6. `publish_kpis` queries the newest daily rows so the run log contains a consumable
    result as well as task status.
+7. The read-only dashboard queries the daily mart and hourly fact for interactive KPI,
+   trend, comparison, and source-lineage views.
 
 The DAG runs daily at 08:00 UTC and processes the previous closed UTC calendar day.
 Only one run may write the local DuckDB file at a time.
@@ -158,7 +197,7 @@ Prerequisites: Docker Engine with Compose and `make`. The image pins Python 3.11
 host Python is not required.
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/tobi11153/energy-data-pipeline.git
 cd energy-data-pipeline
 cp .env.example .env
 # Put your free EIA key in .env, then:
@@ -168,6 +207,15 @@ make up
 
 Airflow is at <http://localhost:8080> (`airflow` / `airflow`) and MinIO is at
 <http://localhost:9001> (`minio` / `minio123` by default).
+
+Start the dashboard against the default local warehouse with:
+
+```bash
+make dashboard
+```
+
+It is available at <http://localhost:8501>. Use `make demo` instead when the default
+warehouse has not been populated yet.
 
 Run a bounded interval directly through the same application functions:
 
@@ -237,9 +285,17 @@ make kpis
 
 returns the newest daily KPI rows directly from the selected warehouse.
 
+### Dashboard proof run
+
+The captured dashboard above comes from the reproducible `make demo` path, not a
+mocked UI dataset. Its 2,688 raw rows produced 2,688 modeled hourly facts, one
+checksummed interval manifest, two authorities, and 14 daily KPI rows. Across that
+week the selected authorities generated 21.31 TWh gross and 2.63 TWh renewable, a
+weighted renewable share of 12.4%.
+
 ## Next steps
 
-- Add a lightweight dashboard over the KPI mart and capture the Snowflake proof run.
+- Deploy the read-only dashboard and capture the Snowflake proof run.
 - Add data freshness thresholds that account for EIA publication lag.
 - Store manifest/checksum audit rows in a dedicated observability mart.
 - Move production secrets to AWS Secrets Manager or Airflow's secrets backend.
@@ -250,10 +306,10 @@ returns the newest daily KPI rows directly from the selected warehouse.
 ```text
 src/energy_pipeline/   extraction, storage, validation, loaders, alerts, CLI
 dags/                  Airflow orchestration
+dashboard/             Streamlit KPI, trend, comparison, and lineage interface
 dbt/                   staging, dimensions, fact, KPI mart, and dbt tests
 tests/                 unit, integration, and DAG failure-path tests
 docs/                  architecture source/render and result evidence
 infra/                 optional AWS S3 Terraform
 .github/workflows/     lint, tests, fixture load, dbt build
-history.md             commit-by-commit personal journal
 ```

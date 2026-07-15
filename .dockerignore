@@ -15,6 +15,4 @@ dbt/dbt_packages
 dbt/.user.yml
 docs
 infra
-history.md
-PROJECT_SCOPE.md
-
+notes

@@ -22,6 +22,7 @@ x-airflow-common: &airflow-common
     DBT_PROFILES_DIR: /opt/airflow/dbt
   volumes:
     - ./dags:/opt/airflow/dags
+    - ./dashboard:/opt/airflow/dashboard
     - ./src:/opt/airflow/src
     - ./dbt:/opt/airflow/dbt
     - ./tests:/opt/airflow/tests
@@ -139,6 +140,32 @@ services:
       target: snowflake
     entrypoint: []
     command: ["energy-pipeline", "--help"]
+
+  dashboard:
+    <<: *airflow-common
+    profiles: ["dashboard"]
+    entrypoint: []
+    command:
+      - streamlit
+      - run
+      - dashboard/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+      - --theme.base=dark
+      - --theme.primaryColor=#2dd4bf
+      - --theme.backgroundColor=#07111f
+      - --theme.secondaryBackgroundColor=#0b1729
+      - --theme.textColor=#f8fafc
+    ports:
+      - "8501:8501"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8501/_stcore/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
 
 volumes:
   postgres-data:

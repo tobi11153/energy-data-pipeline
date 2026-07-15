@@ -1,4 +1,12 @@
+# Local credentials and secrets
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Personal planning and working notes (kept locally, never published)
+notes/
+
 .venv/
 __pycache__/
 *.py[cod]
@@ -21,7 +29,15 @@ dbt/.user.yml
 *.duckdb
 *.duckdb.wal
 
+# Terraform local state and private variable values
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.auto.tfvars
+crash.log
+crash.*.log
+
 .DS_Store
 .idea/
 .vscode/
-
